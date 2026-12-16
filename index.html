@@ -330,12 +330,9 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--blue2);outline-
  <button id="onbav" class="av onbav" aria-label="حسابي"></button>
  <div class="abox">
   <div class="brand big"><i class="mk" data-i="mark" data-s="54"></i><div class="wm">Manga<b>Sync</b></div></div>
-  <p class="tag">أنشئ غرفتكما الخاصة، أو انضم برمز من شريكك</p>
-  <p class="hi" id="onhi"></p>
   <button class="gbtn" id="cr"><span>إنشاء غرفة</span><i data-i="plus"></i></button>
   <div class="or"><span>أو</span></div>
   <button class="gbtn ghost" id="jn"><span>انضمام بالرمز</span><i data-i="users"></i></button>
-  <p class="ohint">صورتك في أعلى الشاشة: تعديل حسابك وتسجيل الخروج</p>
  </div>
 </div>
 
@@ -513,7 +510,7 @@ async function route(){
  try{const{data:ss}=await sb.auth.getSession();if(ss.session)sb.realtime.setAuth(ss.session.access_token)}catch(e){}
  if(code){history.replaceState(null,'',location.pathname);const{data,error}=await sb.rpc('join_room',{p_code:code,p_user:uname()});if(error)toast(errT(error));else if(!data)toast('رمز الدعوة غير صحيح');else{enterRoom(data);return}}
  await loadRooms();
- if(!rooms.length){scr('onb');paintAv($('#onbav'),user.id,uname());$('#onhi').textContent='أهلاً '+uname();return}
+ if(!rooms.length){scr('onb');paintAv($('#onbav'),user.id,uname());return}
  const sid=localStorage.getItem('ms_room');enterRoom(rooms.find(r=>r.id===sid)||rooms[0]);
 }
 async function loadRooms(){const{data}=await sb.from('room_members').select('rooms(id,code,name,owner)').eq('user_id',user.id);rooms=(data||[]).map(x=>x.rooms).filter(Boolean)}
@@ -602,7 +599,7 @@ $('#pfs').onclick=async()=>{const nm=$('#pfn').value.trim();if(!nm){toast('اك�
  if(pfFile){const path=user.id+'/a.'+(pfFile.type==='image/webp'?'webp':'jpg');const{error}=await sb.storage.from('avatars').upload(path,pfFile,{upsert:true,contentType:pfFile.type});if(error){toast('تعذر رفع الصورة');return}url=sb.storage.from('avatars').getPublicUrl(path).data.publicUrl+'?v='+Date.now()}
  const{error:e2}=await sb.auth.updateUser({data:{name:nm,avatar:url}});if(e2){toast(errT(e2));return}
  user.user_metadata={...(user.user_metadata||{}),name:nm,avatar:url};await sb.from('room_members').update({name:nm,avatar:url}).eq('user_id',user.id);
- $('#pf').classList.remove('o');ch&&ch.send({type:'broadcast',event:'prof',payload:{}});loadMembers();renderSet();if(scrNow==='onb'){paintAv($('#onbav'),user.id,uname());$('#onhi').textContent='أهلاً '+uname()}toast('تم حفظ حسابك')};
+ $('#pf').classList.remove('o');ch&&ch.send({type:'broadcast',event:'prof',payload:{}});loadMembers();renderSet();if(scrNow==='onb'){paintAv($('#onbav'),user.id,uname());}toast('تم حفظ حسابك')};
 /* الفصول المرفوعة (بلا مكتبة) */
 async function loadChapters(){
  const{data}=await sb.from('chapters').select('*').eq('room_id',room.id);chapters=data||[];
