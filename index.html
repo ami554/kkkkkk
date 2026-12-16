@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#06060b">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg">
+<link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="MangaSync">
 <link rel="preconnect" href="https://acogtokfjucnmlbwbyiv.supabase.co" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -309,6 +309,19 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--blue2);outline-
  #stk .stg{grid-template-columns:repeat(auto-fill,54px);gap:6px;max-height:34vh;justify-content:center}
  #stk .stg button{padding:3px;border-radius:12px}#stk .stg .em{font-size:24px}
 }
+
+/* ===== v10: create / join screen ===== */
+#onb .abox{gap:0}
+.sweet{text-align:center;margin:2px 14px 22px;color:#e7e9fb;font-size:16px;line-height:1.8;font-weight:500;text-shadow:0 2px 14px rgba(0,0,0,.6)}
+.opt{display:flex;align-items:center;gap:16px;width:100%;padding:18px 18px;border-radius:28px;text-align:start;color:#fff}
+.opt .otx{flex:1;min-width:0}.opt .otx b{display:block;font-size:18px;font-weight:600}.opt .otx small{display:block;margin-top:4px;color:var(--m);font-size:13.5px}
+.oic{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;flex:none;background:rgba(255,255,255,.05)}
+.oic.r{color:#ff7a93;box-shadow:inset 0 0 0 1.5px rgba(255,90,120,.7),0 0 24px rgba(255,59,92,.35)}
+.oic.b{color:#7aa2ff;box-shadow:inset 0 0 0 1.5px rgba(90,135,255,.7),0 0 24px rgba(74,125,255,.35)}
+.opt:active{transform:scale(.985)}
+.codef{margin-top:14px}.codef input{letter-spacing:.14em;text-transform:uppercase;font-weight:600}.codef input::placeholder{letter-spacing:0;text-transform:none;font-weight:400}
+#onb .gbtn{margin-top:14px}
+.instbtn{display:flex;align-items:center;justify-content:center;gap:8px;margin:20px auto 0;padding:10px 18px;border-radius:999px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);color:#dfe3ff;font-size:14px}
 </style>
 </head>
 <body>
@@ -329,10 +342,14 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--blue2);outline-
 <div id="onb" class="scr">
  <button id="onbav" class="av onbav" aria-label="حسابي"></button>
  <div class="abox">
-  <div class="brand big"><i class="mk" data-i="mark" data-s="54"></i><div class="wm">Manga<b>Sync</b></div></div>
-  <button class="gbtn" id="cr"><span>إنشاء غرفة</span><i data-i="plus"></i></button>
+  <div class="brand big"><i class="mk" data-i="mark" data-s="60"></i><div class="wm">Manga<b>Sync</b></div></div>
+  <p class="sweet" id="sweet"></p>
+  <button class="opt neon" id="cr"><span class="oic r"><i data-i="plus" data-s="26"></i></span><span class="otx"><b>إنشاء غرفة جديدة</b><small>ابدأ غرفة خاصة بكما</small></span></button>
   <div class="or"><span>أو</span></div>
-  <button class="gbtn ghost" id="jn"><span>انضمام بالرمز</span><i data-i="users"></i></button>
+  <button class="opt neon" id="jn"><span class="oic b"><i data-i="users" data-s="26"></i></span><span class="otx"><b>الانضمام إلى غرفة</b><small>أدخل رمز الغرفة للانضمام</small></span></button>
+  <label class="fld codef"><i data-i="link"></i><input id="onjc" dir="ltr" placeholder="رمز الغرفة..." autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24"></label>
+  <button class="gbtn" id="onjb"><span>الانضمام</span></button>
+  <button class="instbtn" id="inst1" type="button" style="display:none"><i data-i="download" data-s="18"></i>تثبيت التطبيق على هاتفك</button>
  </div>
 </div>
 
@@ -380,6 +397,7 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--blue2);outline-
   <header class="top"><b class="h">الإعدادات</b></header>
   <main>
    <div class="wcard neon prof"><div class="av big red" id="set-av"></div><div class="wi"><b id="set-nm"></b><small id="set-em"></small></div><div class="pbtns"><button class="btn" id="pfb"><i data-i="edit" data-s="16"></i>تعديل</button><button class="btn dng" id="lo"><i data-i="logout" data-s="16"></i>خروج</button></div></div>
+   <button class="btn instbtn" id="inst2" type="button" style="display:none;width:100%;margin:0 0 12px"><i data-i="download" data-s="18"></i>تثبيت التطبيق على هاتفك</button>
    <div id="perm" class="perm neon" style="display:none"><div class="pi" data-i="users"></div><div class="tx"><b id="pt"></b><small id="ps"></small></div><div class="sw" id="sw"></div></div>
    <div class="wcard neon"><h4>الغرفة</h4><div class="kv"><span>الاسم</span><b id="rn"></b></div><div class="kv"><span>الرمز</span><b id="rcode" dir="ltr"></b></div><div class="kv"><span>قناة المزامنة</span><b id="rtm">—</b></div>
     <div class="row"><button class="btn" id="iv"><i data-i="link" data-s="18"></i>رابط الدعوة</button><button class="btn" id="swr" style="display:none">تبديل الغرفة</button></div></div>
@@ -471,7 +489,7 @@ const CFG={url:'https://acogtokfjucnmlbwbyiv.supabase.co',key:'eyJhbGciOiJIUzI1N
 const $=s=>document.querySelector(s);
 const toast=t=>{const e=$('#toast');e.style.display='none';void e.offsetWidth;e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2600)};
 const nat=(a,b)=>a.localeCompare(b,'en',{numeric:true,sensitivity:'base'});
-const IC={mail:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 8l9 6 9-6"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',lockk:'<rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',arrow:'<path d="M19 12H5M11 5l-7 7 7 7"/>',plus:'<path d="M12 5v14M5 12h14"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',book:'<path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H11v17H4.5A2.5 2.5 0 0 0 2 22.5zM22 5.5A2.5 2.5 0 0 0 19.5 3H13v17h6.5a2.5 2.5 0 0 1 2.5 2.5z"/>',upload:'<path d="M12 16V4M7 9l5-5 5 5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',film:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M3 15h18M8 4v16M16 4v16"/>',yt:'<rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3z" fill="currentColor"/>',home:'<path d="M3 11l9-8 9 8v9a2 2 0 0 1-2 2h-4v-6H9v6H5a2 2 0 0 1-2-2z"/>',chat:'<path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.5 8.5 0 0 1-3.8-.9L3 20l1.1-4.6A8.4 8.4 0 1 1 21 11.5z"/>',smile:'<circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9.5h.01M15 9.5h.01"/>',sync:'<path d="M21 12a9 9 0 0 1-15.5 6.2M3 12A9 9 0 0 1 18.5 5.8M18.5 2v4h-4M5.5 22v-4h4"/>',pause:'<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>',locate:'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3"/>',back:'<path d="M9 5l7 7-7 7"/>',next:'<path d="M15 5l-7 7 7 7"/>',prev:'<path d="M9 5l7 7-7 7"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',send:'<path d="M12 19V5M5 12l7-7 7 7"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',dots:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',check:'<path d="M5 12l5 5 9-10"/>',camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',reply:'<path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 6 6v3"/>',eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',star:'<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.2 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/>',sticker:'<path d="M4 4h10l6 6v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M14 4v4a2 2 0 0 0 2 2h4M9 14h.01M13 14h.01M9.5 17s1 1 2 1 2-1 2-1"/>',full:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',vol:'<path d="M11 5L6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 6a9 9 0 0 1 0 12"/>',mute:'<path d="M11 5L6 9H3v6h3l5 4zM16 9l5 6M21 9l-5 6"/>',back10:'<path d="M5 12a7 7 0 1 0 2.2-5.1"/><path d="M4.5 4v4.2H8.7"/><text x="12" y="15.4" font-size="7.6" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">10</text>',fwd10:'<path d="M19 12a7 7 0 1 1-2.2-5.1"/><path d="M19.5 4v4.2h-4.2"/><text x="12" y="15.4" font-size="7.6" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">10</text>',logout:'<path d="M9 4H5.5A1.5 1.5 0 0 0 4 5.5v13A1.5 1.5 0 0 0 5.5 20H9"/><path d="M16 8l4 4-4 4"/><path d="M20 12H9"/>'};
+const IC={mail:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 8l9 6 9-6"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',lockk:'<rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',arrow:'<path d="M19 12H5M11 5l-7 7 7 7"/>',plus:'<path d="M12 5v14M5 12h14"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',book:'<path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H11v17H4.5A2.5 2.5 0 0 0 2 22.5zM22 5.5A2.5 2.5 0 0 0 19.5 3H13v17h6.5a2.5 2.5 0 0 1 2.5 2.5z"/>',upload:'<path d="M12 16V4M7 9l5-5 5 5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',film:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M3 15h18M8 4v16M16 4v16"/>',yt:'<rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3z" fill="currentColor"/>',home:'<path d="M3 11l9-8 9 8v9a2 2 0 0 1-2 2h-4v-6H9v6H5a2 2 0 0 1-2-2z"/>',chat:'<path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.5 8.5 0 0 1-3.8-.9L3 20l1.1-4.6A8.4 8.4 0 1 1 21 11.5z"/>',smile:'<circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9.5h.01M15 9.5h.01"/>',sync:'<path d="M21 12a9 9 0 0 1-15.5 6.2M3 12A9 9 0 0 1 18.5 5.8M18.5 2v4h-4M5.5 22v-4h4"/>',pause:'<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>',locate:'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3"/>',back:'<path d="M9 5l7 7-7 7"/>',next:'<path d="M15 5l-7 7 7 7"/>',prev:'<path d="M9 5l7 7-7 7"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',send:'<path d="M12 19V5M5 12l7-7 7 7"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',dots:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',check:'<path d="M5 12l5 5 9-10"/>',camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',reply:'<path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 6 6v3"/>',eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',star:'<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.2 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/>',sticker:'<path d="M4 4h10l6 6v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M14 4v4a2 2 0 0 0 2 2h4M9 14h.01M13 14h.01M9.5 17s1 1 2 1 2-1 2-1"/>',full:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',vol:'<path d="M11 5L6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 6a9 9 0 0 1 0 12"/>',mute:'<path d="M11 5L6 9H3v6h3l5 4zM16 9l5 6M21 9l-5 6"/>',back10:'<path d="M5 12a7 7 0 1 0 2.2-5.1"/><path d="M4.5 4v4.2H8.7"/><text x="12" y="15.4" font-size="7.6" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">10</text>',fwd10:'<path d="M19 12a7 7 0 1 1-2.2-5.1"/><path d="M19.5 4v4.2h-4.2"/><text x="12" y="15.4" font-size="7.6" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">10</text>',logout:'<path d="M9 4H5.5A1.5 1.5 0 0 0 4 5.5v13A1.5 1.5 0 0 0 5.5 20H9"/><path d="M16 8l4 4-4 4"/><path d="M20 12H9"/>',download:'<path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/>'};
 function ic(n,s=22){
  if(n==='play')return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>`;
  if(n==='heart')return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.4 3 5 6.4 5c2 0 3.4 1 4.6 2.6C12.2 6 13.600 5 15.600 5c3.400 0 5.200 3.400 3.900 6.800C17.500 16.400 12 21 12 21z"/></svg>`;
@@ -510,7 +528,7 @@ async function route(){
  try{const{data:ss}=await sb.auth.getSession();if(ss.session)sb.realtime.setAuth(ss.session.access_token)}catch(e){}
  if(code){history.replaceState(null,'',location.pathname);const{data,error}=await sb.rpc('join_room',{p_code:code,p_user:uname()});if(error)toast(errT(error));else if(!data)toast('رمز الدعوة غير صحيح');else{enterRoom(data);return}}
  await loadRooms();
- if(!rooms.length){scr('onb');paintAv($('#onbav'),user.id,uname());return}
+ if(!rooms.length){scr('onb');paintAv($('#onbav'),user.id,uname());pickSweet();return}
  const sid=localStorage.getItem('ms_room');enterRoom(rooms.find(r=>r.id===sid)||rooms[0]);
 }
 async function loadRooms(){const{data}=await sb.from('room_members').select('rooms(id,code,name,owner)').eq('user_id',user.id);rooms=(data||[]).map(x=>x.rooms).filter(Boolean)}
@@ -523,7 +541,24 @@ $('#go2').onclick=async()=>{const email=$('#em').value.trim(),password=$('#pw').
 $('#pw').onkeydown=e=>{if(e.key==='Enter')$('#go2').click()};
 const logout=async()=>{if(await dlg('تسجيل الخروج من حسابك؟'))sb.auth.signOut()};$('#lo').onclick=logout;$('#pfo').onclick=()=>{$('#pf').classList.remove('o');logout()};
 $('#cr').onclick=async()=>{const v=await dlg('اسم الغرفة',[{v:'غرفتنا',p:'اسم الغرفة'}]);if(!v||!v[0].trim())return;const{data,error}=await sb.rpc('create_room',{p_name:v[0].trim(),p_user:uname()});if(error)toast(errT(error));else enterRoom(data)};
-$('#jn').onclick=async()=>{const v=await dlg('رمز الغرفة',[{v:'',p:'مثال: A1B2C3'}]);if(!v||!v[0].trim())return;const{data,error}=await sb.rpc('join_room',{p_code:v[0],p_user:uname()});if(error)toast(errT(error));else if(!data)toast('الرمز غير صحيح');else enterRoom(data)};
+const SWEET=['أجمل القصص نقرؤها معاً 🤍','غرفة صغيرة تجمعكما، وحكايات كبيرة تنتظركما','كل صفحة أحلى لمّا تكونان معاً','ابدآ حكايتكما الليلة ✨','قريبان مهما بعدت المسافات 💞','عالمكما الصغير يبدأ من هنا'];
+function pickSweet(){const e=$('#sweet');if(e)e.textContent=SWEET[Math.floor(Math.random()*SWEET.length)]}
+async function doJoin(code){code=String(code||'').trim();if(!code){toast('اكتب رمز الغرفة');$('#onjc').focus();return}const{data,error}=await sb.rpc('join_room',{p_code:code,p_user:uname()});if(error)toast(errT(error));else if(!data)toast('الرمز غير صحيح');else{$('#onjc').value='';enterRoom(data)}}
+$('#jn').onclick=()=>{const i=$('#onjc');i.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>i.focus(),250)};
+$('#onjb').onclick=()=>doJoin($('#onjc').value);
+$('#onjc').onkeydown=e=>{if(e.key==='Enter')doJoin(e.target.value)};
+/* تثبيت التطبيق */
+let deferredInstall=null;
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const updInstall=()=>document.querySelectorAll('.instbtn').forEach(b=>b.style.display=isStandalone()?'none':'');
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;updInstall()});
+addEventListener('appinstalled',()=>{deferredInstall=null;updInstall();toast('تم تثبيت التطبيق 🎉')});
+document.querySelectorAll('.instbtn').forEach(b=>b.onclick=async()=>{
+ if(deferredInstall){const p=deferredInstall;deferredInstall=null;p.prompt();try{await p.userChoice}catch(e){}return}
+ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+ await dlg(ios?'اضغط زر المشاركة ثم اختر «إضافة إلى الشاشة الرئيسية»':'افتح قائمة المتصفح (⋮) ثم اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»')});
+updInstall();
+
 function leaveCh(){if(ch&&sb)sb.removeChannel(ch);if(typeof W!=='undefined'&&W.wch&&sb)sb.removeChannel(W.wch);ch=null;if(typeof W!=='undefined')W.wch=null;cur=null;chapters=[];sg={};thumbs={};members={};msgs=[]}
 async function enterRoom(r){
  const myTok=++rtTok;leaveCh();room=r;isOwner=r.owner===user.id;manage=false;unread=0;badge();partnerOn=false;try{localStorage.setItem('ms_room',r.id)}catch(e){}
