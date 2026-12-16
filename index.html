@@ -322,6 +322,8 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--blue2);outline-
 .codef{margin-top:14px}.codef input{letter-spacing:.14em;text-transform:uppercase;font-weight:600}.codef input::placeholder{letter-spacing:0;text-transform:none;font-weight:400}
 #onb .gbtn{margin-top:14px}
 .instbtn{display:flex;align-items:center;justify-content:center;gap:8px;margin:20px auto 0;padding:10px 18px;border-radius:999px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);color:#dfe3ff;font-size:14px}
+
+.pg img{object-fit:contain}
 </style>
 </head>
 <body>
@@ -662,8 +664,8 @@ const openUpload=()=>{if(!$('#go').disabled){$('#us').textContent='';$('#pbi').s
 $('#cx').onclick=()=>{abort=true;$('#up').classList.remove('o')};
 $('#fl').onchange=()=>{const f=[...$('#fl').files];$('#fn').textContent=f.length?(f.length===1?f[0].name:f.length+' ملفات'):'اختر ملف ZIP أو CBZ أو صور'};
 const isImg=n=>/\.(jpe?g|png|webp)$/i.test(n)&&!/(^|\/)(__MACOSX|\.)/.test(n)&&!/\/\./.test(n);
-async function shrink(b){const bm=await createImageBitmap(b),sc=Math.min(1,1000/bm.width),w=Math.round(bm.width*sc),h=Math.round(bm.height*sc);const cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(bm,0,0,w,h);bm.close&&bm.close();
- let o=await new Promise(r=>cv.toBlob(r,'image/webp',.82));if(!o||o.type!=='image/webp')o=await new Promise(r=>cv.toBlob(r,'image/jpeg',.82));if(!o)throw 0;return{o,w,h}}
+async function shrink(b){const bm=await createImageBitmap(b),sc=Math.min(1,1400/bm.width),w=Math.round(bm.width*sc),h=Math.round(bm.height*sc);const cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(bm,0,0,w,h);bm.close&&bm.close();
+ let o=await new Promise(r=>cv.toBlob(r,'image/webp',.88));if(!o||o.type!=='image/webp')o=await new Promise(r=>cv.toBlob(r,'image/jpeg',.9));if(!o)throw 0;return{o,w,h}}
 $('#go').onclick=async()=>{
  const ser=$('#ser').value.trim(),num=parseFloat($('#num').value),fs=[...$('#fl').files],us=$('#us'),pb=$('#pbi');
  if(!ser||isNaN(num)||!fs.length){us.textContent='أدخل الاسم والرقم واختر ملفاً.';return}
@@ -697,7 +699,7 @@ async function openChap(id,announce,jump){
  if(!cur||cur.id!==c.id)return;
  if(io)io.disconnect();
  io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const d=e.target,im=d.firstChild;if(!im.src){im.src=im.dataset.s}io.unobserve(d)}}),{rootMargin:'2200px 0px'});
- c.pages.forEach((p,i)=>{const d=document.createElement('div');d.className='pg';d.style.aspectRatio=p.w+'/'+p.h;const im=new Image();im.decoding='async';im.dataset.s=sg[c.id][i];im.onload=im.onerror=()=>{im.classList.add('l');d.classList.add('ok')};d.append(im);pg.append(d);io.observe(d)});
+ c.pages.forEach((p,i)=>{const d=document.createElement('div');d.className='pg';d.style.aspectRatio=p.w+'/'+p.h;const im=new Image();im.decoding='async';im.dataset.s=sg[c.id][i];im.onload=()=>{const nw=im.naturalWidth,nh=im.naturalHeight;if(nw&&nh&&!(p.w>0&&p.h>0&&Math.abs((nw/nh)/(p.w/p.h)-1)<.004)){d.style.aspectRatio=nw+'/'+nh;clearTimeout(window._ctT);window._ctT=setTimeout(()=>{if(scrNow==='rd')calcTops()},80)}im.classList.add('l');d.classList.add('ok')};im.onerror=()=>{im.classList.add('l');d.classList.add('ok')};d.append(im);pg.append(d);io.observe(d)});
  calcTops();requestAnimationFrame(calcTops);const l=readLast();
  if(jump&&partnerPos&&partnerPos.c===id)goPos(partnerPos,true);else if(announce&&l&&l.c===id)goPos(l,true);else scrollTo(0,0);
  if(canCtl()&&announce){lastChapTs=Date.now();ch&&ch.send({type:'broadcast',event:'chap',payload:{c:id}});if(isOwner)sb.from('room_state').upsert({room_id:room.id,chapter_id:id,page_i:0,frac:0,updated_at:new Date().toISOString()}).then(()=>{})}
