@@ -435,6 +435,7 @@ html.lite #tabs.neon{background:rgba(14,14,28,.95)}
 html.lite .dock,html.lite .pop,html.lite .sheet,html.lite .panel,html.lite #cs .panel,html.lite #stk .panel{-webkit-backdrop-filter:none;backdrop-filter:none}
 html.lite .pcard{filter:none}html.lite .lk .hh,html.lite .nh{animation:none}
 html.lite body::before{will-change:auto}
+#v-chat.on{background:linear-gradient(180deg,rgba(6,6,11,.55),rgba(6,6,11,.9) 30%,rgba(6,6,11,.96))}
 </style>
 </head>
 <body>
@@ -462,7 +463,6 @@ html.lite body::before{will-change:auto}
   <button class="opt neon" id="jn"><span class="oic b"><i data-i="users" data-s="26"></i></span><span class="otx"><b>الانضمام إلى غرفة</b><small>أدخل رمز الغرفة للانضمام</small></span></button>
   <label class="fld codef"><i data-i="link"></i><input id="onjc" dir="ltr" placeholder="رمز الغرفة..." autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24"></label>
   <button class="gbtn" id="onjb"><span>الانضمام</span></button>
-  <button class="instbtn" id="inst1" type="button" style="display:none"><i data-i="download" data-s="18"></i>تثبيت التطبيق على هاتفك</button>
  </div>
 </div>
 
@@ -521,7 +521,6 @@ html.lite body::before{will-change:auto}
   <header class="top"><b class="h">الإعدادات</b></header>
   <main>
    <div class="wcard neon prof"><div class="av big red" id="set-av"></div><div class="wi"><b id="set-nm"></b><small id="set-em"></small></div><div class="pbtns"><button class="btn" id="pfb"><i data-i="edit" data-s="16"></i>تعديل</button><button class="btn dng" id="lo"><i data-i="logout" data-s="16"></i>خروج</button></div></div>
-   <button class="btn instbtn" id="inst2" type="button" style="display:none;width:100%;margin:0 0 12px"><i data-i="download" data-s="18"></i>تثبيت التطبيق على هاتفك</button>
    <button class="btn" id="liteb" type="button" style="width:100%;margin:0 0 12px"></button>
    <div id="perm" class="perm neon" style="display:none"><div class="pi" data-i="users"></div><div class="tx"><b id="pt"></b><small id="ps"></small></div><div class="sw" id="sw"></div></div>
    <div class="wcard neon"><h4>الغرفة</h4><div class="kv"><span>الاسم</span><b id="rn"></b></div><div class="kv"><span>الرمز</span><b id="rcode" dir="ltr"></b></div><div class="kv"><span>قناة المزامنة</span><b id="rtm">—</b></div>
@@ -638,7 +637,7 @@ function dlg(title,fields){return new Promise(res=>{$('#dt').textContent=title;c
 /* شاشات وتبويبات */
 function scr(id){scrNow=id;['auth','onb','app','rd','wt'].forEach(x=>$('#'+x).style.display=x===id?(x==='wt'?'flex':'block'):'none');const el=$('#'+id);el.classList.remove('enter','fade');void el.offsetWidth;el.classList.add(id==='rd'?'fade':'enter');$('#rd').classList.remove('hide');document.body.classList.toggle('reading',id==='rd');if(id!=='rd')scrollTo(0,0)}
 function tab(n){tabNow=n;const hl=(n==='read'||n==='watch')?'home':n;document.querySelectorAll('.tabv').forEach(x=>x.classList.toggle('on',x.id==='v-'+n));document.querySelectorAll('.tb').forEach(b=>b.classList.toggle('on',b.dataset.tab===hl));
- scrollTo(0,0);if(n==='home')renderHome();if(n==='set')renderSet();if(n==='read')renderRead();if(n==='chat')openChatTab();if(room)wtUI();moveLens()}
+ document.body.classList.remove('kb');scrollTo(0,0);if(n==='home')renderHome();if(n==='set')renderSet();if(n==='read')renderRead();if(n==='chat')openChatTab();if(room)wtUI();moveLens()}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t&&t.classList.contains('tb')){tab(t.dataset.tab);return}const g=e.target.closest('[data-go]');if(g)tab(g.dataset.go)});
 function badge(){const n=$('#nd2');n.textContent=unread;n.style.display=unread?'grid':'none';const wc=$('#wchat');if(wc)wc.classList.toggle('dot',!!unread);const n3=$('#nd3');if(n3){n3.textContent=unread;n3.style.display=unread?'grid':'none'}}
 /* الحسابات */
@@ -826,8 +825,13 @@ paintLite();
 
 $('#pRead').onclick=()=>{readSer=null;tab('read')};
 $('#rdBack').onclick=()=>{if(readSer){readSer=null;renderRead();scrollTo(0,0)}else tab('home')};
-document.addEventListener('focusin',e=>{if(e.target.closest&&e.target.closest('#v-chat'))document.body.classList.add('kb')});
-document.addEventListener('focusout',e=>{if(e.target.closest&&e.target.closest('#v-chat'))document.body.classList.remove('kb')});
+/* نخفي الشريط السفلي فقط والكيبورد ظاهر فعلاً، ويعود تلقائياً لما يُغلق */
+let kbBase=0,kbW=0;
+function kbCheck(){const vv=window.visualViewport,h=vv?vv.height:innerHeight;if(innerWidth!==kbW){kbW=innerWidth;kbBase=h}if(h>kbBase)kbBase=h;
+ const open=h<kbBase*.78&&!!document.querySelector('#v-chat.on');document.body.classList.toggle('kb',open)}
+addEventListener('resize',kbCheck);if(window.visualViewport)visualViewport.addEventListener('resize',kbCheck);
+document.addEventListener('focusout',()=>setTimeout(kbCheck,350));
+kbCheck();
 /* رفع الفصول */
 function resetUp(){$('#ser').value='';$('#num').value='';$('#fl').value='';$('#fn').textContent='اختر ملف ZIP أو CBZ أو صور'}
 const openUpload=ser=>{if(!$('#go').disabled){$('#us').textContent='';$('#pbi').style.width='0';resetUp();if(typeof ser==='string'&&ser){$('#ser').value=ser;$('#num').value=Math.max(0,...chapters.filter(c=>c.series===ser).map(c=>+c.num||0))+1}}$('#up').classList.add('o')};$('#rdUp').onclick=()=>openUpload(readSer);
