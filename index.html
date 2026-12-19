@@ -518,14 +518,24 @@ html.lite body::before{will-change:auto}
  </section>
 
  <section id="v-set" class="tabv">
-  <header class="top"><b class="h">الإعدادات</b></header>
+  <header class="top"><button class="ib" id="svBack" data-i="back" style="display:none"></button><b class="h" id="svTitle">الإعدادات</b></header>
   <main>
-   <div class="wcard neon prof"><div class="av big red" id="set-av"></div><div class="wi"><b id="set-nm"></b><small id="set-em"></small></div><div class="pbtns"><button class="btn" id="pfb"><i data-i="edit" data-s="16"></i>تعديل</button><button class="btn dng" id="lo"><i data-i="logout" data-s="16"></i>خروج</button></div></div>
-   <button class="btn" id="liteb" type="button" style="width:100%;margin:0 0 12px"></button>
-   <div id="perm" class="perm neon" style="display:none"><div class="pi" data-i="users"></div><div class="tx"><b id="pt"></b><small id="ps"></small></div><div class="sw" id="sw"></div></div>
-   <div class="wcard neon"><h4>الغرفة</h4><div class="kv"><span>الاسم</span><b id="rn"></b></div><div class="kv"><span>الرمز</span><b id="rcode" dir="ltr"></b></div><div class="kv"><span>قناة المزامنة</span><b id="rtm">—</b></div>
-    <div class="row"><button class="btn" id="iv"><i data-i="link" data-s="18"></i>رابط الدعوة</button><button class="btn" id="swr" style="display:none">تبديل الغرفة</button></div></div>
-   <div class="row" style="margin-top:14px"><button class="btn" id="lv">مغادرة الغرفة</button><button class="btn dng" id="cl" style="display:none">إغلاق الغرفة</button></div>
+   <div id="sv-hub">
+    <button class="opt neon" id="goApp" type="button"><span class="oic r"><i data-i="gear" data-s="26"></i></span><span class="otx"><b>إعدادات التطبيق</b><small>حسابك والأداء وتحديث التطبيق</small></span></button>
+    <button class="opt neon" id="goRoom" type="button" style="margin-top:14px"><span class="oic b"><i data-i="users" data-s="26"></i></span><span class="otx"><b>إعدادات الغرفة</b><small>الاسم والرمز والدعوة والتحكم</small></span></button>
+   </div>
+   <div id="sv-app" style="display:none">
+    <div class="wcard neon prof"><div class="av big red" id="set-av"></div><div class="wi"><b id="set-nm"></b><small id="set-em"></small></div><div class="pbtns"><button class="btn" id="pfb"><i data-i="edit" data-s="16"></i>تعديل</button><button class="btn dng" id="lo"><i data-i="logout" data-s="16"></i>خروج</button></div></div>
+    <div class="wcard neon"><h4>التطبيق</h4>
+     <button class="btn" id="liteb" type="button" style="width:100%;margin-bottom:10px"></button>
+     <button class="btn" id="reloadApp" type="button" style="width:100%">تحديث التطبيق (تحميل آخر نسخة)</button></div>
+   </div>
+   <div id="sv-room" style="display:none">
+    <div class="wcard neon"><h4>الغرفة</h4><div class="kv"><span>الاسم</span><b id="rn"></b></div><div class="kv"><span>الرمز</span><b id="rcode" dir="ltr"></b></div><div class="kv"><span>قناة المزامنة</span><b id="rtm">—</b></div>
+     <div class="row"><button class="btn" id="iv"><i data-i="link" data-s="18"></i>رابط الدعوة</button><button class="btn" id="swr" style="display:none">تبديل الغرفة</button></div></div>
+    <div id="perm" class="perm neon" style="display:none"><div class="pi" data-i="users"></div><div class="tx"><b id="pt"></b><small id="ps"></small></div><div class="sw" id="sw"></div></div>
+    <div class="row" style="margin-top:14px"><button class="btn" id="lv">مغادرة الغرفة</button><button class="btn dng" id="cl" style="display:none">إغلاق الغرفة</button></div>
+   </div>
   </main>
  </section>
 
@@ -628,7 +638,7 @@ function paintAv(a,id,name){let url=user&&id===user.id?(user.user_metadata||{}).
 const avatar=(name,id,cls)=>{const a=document.createElement('div');a.className='av '+(cls||'');paintAv(a,id,name);return a};
 const errT=e=>{const m=(e&&e.message)||'';if(/Invalid login/i.test(m))return'البريد أو كلمة السر غير صحيحة';if(/already registered/i.test(m))return'هذا البريد مسجّل، اضغط دخول';if(/not_found/.test(m))return'الرمز غير صحيح';if(/full/.test(m))return'الغرفة ممتلئة (شخصان فقط)';if(/Password should/i.test(m))return'كلمة السر قصيرة (6 أحرف على الأقل)';if(/rate limit/i.test(m))return'محاولات كثيرة، انتظر قليلاً';if(m==='rate')return'محاولات كثيرة، حاول بعد قليل';if(m==='limit')return'وصلت للحد الأقصى من الغرف (3)';return m||'حدث خطأ'};
 const nat2=a=>a;
-let readSer=null,restoredOnce=false,rtPrivate=true,rtTry=0,rtTok=0,wtTry=0,sb,user,room,isOwner=false,mode='host',manage=false,chapters=[],thumbs={},cur=null,sync=true,ch=null,sg={},partnerOn=false,rooms=[],tabNow='home',scrNow='auth';
+let setView='hub',readSer=null,restoredOnce=false,rtPrivate=true,rtTry=0,rtTok=0,wtTry=0,sb,user,room,isOwner=false,mode='host',manage=false,chapters=[],thumbs={},cur=null,sync=true,ch=null,sg={},partnerOn=false,rooms=[],tabNow='home',scrNow='auth';
 let ignoreUntil=0,touchUntil=0,lastUser=0,lastSent=0,lastSave=0,lastChapTs=0,tm=null,saveT=null,anim=0,tgt=0,unread=0,partnerPos=null,abort=false,rafP=0,io=null,signup=false,lastTap=0,curSeries=null;
 const uname=()=>(user.user_metadata&&user.user_metadata.name)||user.email.split('@')[0];
 const canCtl=()=>isOwner||mode==='shared';
@@ -637,7 +647,7 @@ function dlg(title,fields){return new Promise(res=>{$('#dt').textContent=title;c
 /* شاشات وتبويبات */
 function scr(id){scrNow=id;['auth','onb','app','rd','wt'].forEach(x=>$('#'+x).style.display=x===id?(x==='wt'?'flex':'block'):'none');const el=$('#'+id);el.classList.remove('enter','fade');void el.offsetWidth;el.classList.add(id==='rd'?'fade':'enter');$('#rd').classList.remove('hide');document.body.classList.toggle('reading',id==='rd');if(id!=='rd')scrollTo(0,0)}
 function tab(n){tabNow=n;const hl=(n==='read'||n==='watch')?'home':n;document.querySelectorAll('.tabv').forEach(x=>x.classList.toggle('on',x.id==='v-'+n));document.querySelectorAll('.tb').forEach(b=>b.classList.toggle('on',b.dataset.tab===hl));
- document.body.classList.remove('kb');scrollTo(0,0);if(n==='home')renderHome();if(n==='set')renderSet();if(n==='read')renderRead();if(n==='chat')openChatTab();if(room)wtUI();moveLens()}
+ document.body.classList.remove('kb');scrollTo(0,0);if(n==='home')renderHome();if(n==='set'){setView='hub';renderSet()}if(n==='read')renderRead();if(n==='chat')openChatTab();if(room)wtUI();moveLens()}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t&&t.classList.contains('tb')){tab(t.dataset.tab);return}const g=e.target.closest('[data-go]');if(g)tab(g.dataset.go)});
 function badge(){const n=$('#nd2');n.textContent=unread;n.style.display=unread?'grid':'none';const wc=$('#wchat');if(wc)wc.classList.toggle('dot',!!unread);const n3=$('#nd3');if(n3){n3.textContent=unread;n3.style.display=unread?'grid':'none'}}
 /* الحسابات */
@@ -745,7 +755,7 @@ $('#iv').onclick=inviteLink;
 $('#lv').onclick=async()=>{if(!await dlg('مغادرة الغرفة؟'))return;await sb.from('room_members').delete().eq('room_id',room.id).eq('user_id',user.id);await loadRooms();route()};
 $('#cl').onclick=async()=>{if(!await dlg('إغلاق الغرفة وحذف كل الفصول؟ لا رجعة فيه.'))return;const paths=chapters.flatMap(c=>c.pages.map(p=>p.p));if(paths.length)await sb.storage.from('pages').remove(paths);const{error}=await sb.from('rooms').delete().eq('id',room.id);if(error)toast(errT(error));else{await loadRooms();route()}};
 $('#swr').onclick=async()=>{const i=rooms.findIndex(r=>r.id===room.id);enterRoom(rooms[(i+1)%rooms.length])};
-function renderSet(){if(!user)return;paintAv($('#set-av'),user.id,uname());$('#set-nm').textContent=uname();$('#set-em').textContent=user.email;renderPerm()}
+function renderSet(){if(!user)return;paintAv($('#set-av'),user.id,uname());$('#set-nm').textContent=uname();$('#set-em').textContent=user.email;renderPerm();paintSetView()}
 function renderPerm(){const p=partnerM(),el=$('#perm');if(!p||!room){el.style.display='none';return}el.style.display='flex';
  if(isOwner){$('#pt').textContent='السماح لـ '+p.name+' بالتحكم';$('#ps').textContent=mode==='shared'?'تستطيع التمرير وتغيير الفصل الآن':'أنت وحدك تتحكم الآن';$('#sw').style.display='';$('#sw').classList.toggle('on',mode==='shared')}
  else{$('#pt').textContent=mode==='shared'?'يمكنك التحكم الآن':'صاحب الغرفة هو المتحكم';$('#ps').textContent=mode==='shared'?'مرّر وغيّر الفصول معه':'أنت تتابع قراءته';$('#sw').style.display='none'}}
@@ -772,7 +782,7 @@ async function loadChapters(){
  renderHome();renderChs();if(cur&&!chapters.find(c=>c.id===cur.id))closeReader();
 }
 function readLast(){let l=null;try{l=JSON.parse(localStorage.getItem('ms_last_'+room.id)||'null')}catch(e){}return l}
-async function delChap(c){await sb.storage.from('pages').remove(c.pages.map(p=>p.p));const{error}=await sb.from('chapters').delete().eq('id',c.id);return error}
+async function delChap(c){const{data,error}=await sb.from('chapters').delete().eq('id',c.id).select('id');if(error)return error;if(!data||!data.length)return{message:'تعذّر حذف الفصل: لا تملك صلاحية حذفه'};try{await sb.storage.from('pages').remove(c.pages.map(p=>p.p))}catch(e){}chapters=chapters.filter(x=>x.id!==c.id);renderHome();renderChs();return null}
 function chRows(box,sheet){box.textContent='';
  chapters.slice().sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0)).forEach(c=>{
   const d=document.createElement('div');d.className='chr';const cv=document.createElement('div');cv.className='cv';if(thumbs[c.id])cv.style.backgroundImage='url("'+thumbs[c.id]+'")';
@@ -807,6 +817,13 @@ function renderRead(){
   box.append(d)});
  list.append(box)}
 function openChatTab(){mountChat($('#ctHost'));unread=0;badge()}
+function paintSetView(){const v=setView;$('#sv-hub').style.display=v==='hub'?'':'none';$('#sv-app').style.display=v==='app'?'':'none';$('#sv-room').style.display=v==='room'?'':'none';
+ $('#svBack').style.display=v==='hub'?'none':'';$('#svTitle').textContent=v==='app'?'إعدادات التطبيق':v==='room'?'إعدادات الغرفة':'الإعدادات'}
+$('#goApp').onclick=()=>{setView='app';paintSetView();scrollTo(0,0)};
+$('#goRoom').onclick=()=>{setView='room';paintSetView();scrollTo(0,0)};
+$('#svBack').onclick=()=>{setView='hub';paintSetView();scrollTo(0,0)};
+$('#reloadApp').onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));const rs=await navigator.serviceWorker.getRegistrations();rs.forEach(r=>r.unregister())}catch(e){}location.reload()};
+
 function moveLens(instant){const nav=$('#tabs'),l=$('#lens'),a=nav&&nav.querySelector('.tb.on');if(!l||!a)return;const nr=nav.getBoundingClientRect(),ar=a.getBoundingClientRect();if(!ar.width)return;
  const w=Math.max(78,ar.width-4),x=ar.left-nr.left-nav.clientLeft+(ar.width-w)/2;
  if(instant)l.style.transition='none';
