@@ -436,6 +436,47 @@ html.lite .dock,html.lite .pop,html.lite .sheet,html.lite .panel,html.lite #cs .
 html.lite .pcard{filter:none}html.lite .lk .hh,html.lite .nh{animation:none}
 html.lite body::before{will-change:auto}
 #v-chat.on{background:linear-gradient(180deg,rgba(6,6,11,.55),rgba(6,6,11,.9) 30%,rgba(6,6,11,.96))}
+
+/* ===== v13: fullscreen inside the Android app (rotated "fsr" mode) ===== */
+@media (orientation:portrait){
+#wt.fsr{width:var(--fw);height:var(--fh);top:0;left:0;right:auto;bottom:auto;transform-origin:0 0;transform:translateX(var(--fh)) rotate(90deg)}
+
+ #wt.fsr .wmain{flex-direction:row;direction:ltr}
+ #wt.fsr .vcol,#wt.fsr .ccol{direction:rtl}
+ #wt.fsr .vcol{flex:1;min-width:0;min-height:0}
+ #wt.fsr .wtop{position:absolute;top:0;left:0;right:0;z-index:6;padding:max(8px,env(safe-area-inset-top)) 12px 22px max(12px,env(safe-area-inset-left));background:linear-gradient(rgba(0,0,0,.75),transparent);transition:opacity .25s}
+ #wt.fsr.playing:not(.ui) .wtop{opacity:0;pointer-events:none}
+ #wt.fsr .vwrap{aspect-ratio:auto;flex:1;min-height:0;height:100%}
+ #wt.fsr .wsync{display:none}
+ #wt.fsr .ccol{flex:none;width:min(40%,360px);border-left:1px solid rgba(255,255,255,.1);background:rgba(8,8,18,.95);padding-right:env(safe-area-inset-right)}
+ #wt.fsr .ccol .chips{display:none}
+ #wt.fsr .ccol .wreact{padding:6px 8px}#wt.fsr .ccol .wreact button{width:40px;height:38px;font-size:19px}
+ #wt.fsr .vctl{padding-bottom:max(6px,env(safe-area-inset-bottom))}
+ #wt.fsr .host{padding:0 8px}
+
+
+ #wt.fsr{--cw:min(42%,350px)}
+ #wt.fsr .wmain{position:relative}
+ #wt.fsr .ccol{position:absolute;top:8px;bottom:8px;right:max(8px,env(safe-area-inset-right));left:auto;width:var(--cw);margin:0;padding:6px 6px 8px;border-left:0;z-index:7;background:rgba(10,10,26,.4)}
+ #wt.fsr:not(.nochat) .wtop{right:calc(var(--cw) + 18px)}
+ #wt.fsr:not(.nochat) .vctl{right:calc(var(--cw) + 16px)}
+ #wt.fsr:not(.nochat) .vmid{right:calc(var(--cw) + 16px)}
+
+
+ #wt.fsr #stk.sheet{background:rgba(0,0,0,.25);-webkit-backdrop-filter:none;backdrop-filter:none}
+ #wt.fsr #stk .panel{width:min(46%,400px);max-width:none;margin:0 max(8px,env(safe-area-inset-right)) 8px;padding:8px 12px 8px;border-radius:24px;max-height:calc(var(--fh)*.92);background:rgba(10,10,26,.62);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 14px 40px rgba(0,0,0,.45)}
+ #wt.fsr #stk .ph{margin-bottom:2px}#wt.fsr #stk .ph .ib{width:38px;height:38px}
+ #wt.fsr #stk .stg{height:auto;max-height:calc(var(--fh)*.44);grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px;padding:2px 0 8px}
+ #wt.fsr #stk .stg button{border-radius:16px;padding:5px}
+ #wt.fsr #stk .stg .em{font-size:30px}
+ #wt.fsr #stk .stt2{padding-top:6px}#wt.fsr #stk .stt2 button{height:36px}
+
+
+ #wt.fsr #stk .panel{width:min(38%,330px)}
+ #wt.fsr #stk .stg{grid-template-columns:repeat(auto-fill,54px);gap:6px;max-height:calc(var(--fh)*.34);justify-content:center}
+ #wt.fsr #stk .stg button{padding:3px;border-radius:12px}#wt.fsr #stk .stg .em{font-size:24px}
+
+}
 </style>
 </head>
 <body>
@@ -1164,7 +1205,7 @@ function initLink(){
  v.onerror=fail;v.onloadedmetadata=()=>{updWUI();if(W.lastState&&Date.now()-W.lastState.rx<20000)applyCmd(W.lastState,false)};
  if(W.kind==='hls'){loadHls().then(ok=>{if(!W.on||W.type!=='link')return;if(ok&&window.Hls&&Hls.isSupported()){const h=new Hls({maxBufferLength:30});W.hls=h;h.on(Hls.Events.ERROR,(e,d)=>{if(d&&d.fatal)fail()});h.loadSource(W.link);h.attachMedia(v)}else if(v.canPlayType('application/vnd.apple.mpegurl'))v.src=W.link;else fail()});return}
  v.src=W.kind==='drive'?'https://drive.google.com/uc?export=download&id='+W.drive:W.link}
-function closePlayer(){W.on=false;W.ti.forEach(clearInterval);W.ti=[];A.pause();W.intent=false;clearTimeout($('#vw')._t);clearInterval(W.cd);$('#cdn').classList.remove('on');
+function closePlayer(){setFsr(false);W.on=false;W.ti.forEach(clearInterval);W.ti=[];A.pause();W.intent=false;clearTimeout($('#vw')._t);clearInterval(W.cd);$('#cdn').classList.remove('on');
  if(document.fullscreenElement)document.exitFullscreen();try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(e){}
  try{W.wl&&W.wl.release();W.wl=null}catch(e){}
  if(W.player&&W.player.destroy){try{W.player.destroy()}catch(e){}W.player=null}W.ytReady=false;W.q=[];$('#ytbox').textContent='';
@@ -1210,18 +1251,25 @@ $('#bigp').onclick=e=>{e.stopPropagation();showUI();wLocal(W.intent?'pause':'pla
 $('#b10').onclick=e=>{e.stopPropagation();showUI();skipBy(-10)};
 $('#f10').onclick=e=>{e.stopPropagation();showUI();skipBy(10)};
 let tapT=0,tapX=0,tapTm=0;
-$('#vov').onclick=e=>{if(isEmbed())return;$('#tap').style.display='none';const r=$('#vw').getBoundingClientRect(),x=(e.clientX-r.left)/r.width,n=Date.now();
+$('#vov').onclick=e=>{if(isEmbed())return;$('#tap').style.display='none';const r=$('#vw').getBoundingClientRect(),rot=$('#wt').classList.contains('fsr')&&matchMedia('(orientation:portrait)').matches,x=rot?(e.clientY-r.top)/r.height:(e.clientX-r.left)/r.width,n=Date.now();
  if(n-tapT<300&&Math.abs(x-tapX)<.25&&(x<.4||x>.6)){clearTimeout(tapTm);tapT=0;showUI();skipBy(x<.5?-10:10);return}
  tapT=n;tapX=x;clearTimeout(tapTm);tapTm=setTimeout(()=>{if($('#vw').classList.contains('showc')&&W.intent)hideUI();else showUI()},300)};
 $('#tap').onclick=e=>{e.stopPropagation();$('#tap').style.display='none';if(W.intent)A.play()};
 $('#seek').oninput=()=>{W.dragging=true;showUI();const d=A.dur(),v=+$('#seek').value;$('#seek').style.setProperty('--p',(v/10)+'%');$('#tcur').textContent=fmt(v/1000*d)};
 $('#seek').onchange=()=>{W.dragging=false;showUI();wLocal('seek',$('#seek').value/1000*A.dur())};
 $('#vmute').onclick=e=>{e.stopPropagation();showUI();const v=$('#wv');let m;if(W.type==='yt'){if(!W.ytReady)return;m=W.player.isMuted();m?W.player.unMute():W.player.mute();m=!m}else{v.muted=!v.muted;m=v.muted}$('#vmute').innerHTML=ic(m?'mute':'vol',20)};
+function fsrSize(){const w=$('#wt');w.style.setProperty('--fw',innerHeight+'px');w.style.setProperty('--fh',innerWidth+'px')}
+function setFsr(on,fromPop){const w=$('#wt');if(w.classList.contains('fsr')===on)return;w.classList.toggle('fsr',on);
+ if(on){fsrSize();try{history.pushState({fsr:1},'')}catch(e){}}else if(!fromPop){try{if(history.state&&history.state.fsr)history.back()}catch(e){}}
+ ['#stk','#toast','#dg'].forEach(q=>{const el=$(q);if(el)(on?w:document.body).append(el)})}
+addEventListener('popstate',()=>{if($('#wt').classList.contains('fsr'))setFsr(false,true)});
+addEventListener('resize',()=>{const w=$('#wt');if(w.classList.contains('fsr')){if(matchMedia('(orientation:landscape)').matches)setFsr(false);else fsrSize()}});
 $('#vfs').onclick=async e=>{e.stopPropagation();const w=$('#wt');
+ if(w.classList.contains('fsr')){setFsr(false);return}
  if(document.fullscreenElement){try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(x){}document.exitFullscreen();return}
- if(w.requestFullscreen){try{await w.requestFullscreen({navigationUI:'hide'})}catch(x){}try{await screen.orientation.lock('landscape')}catch(x){}}
- else toast('دوّر هاتفك أفقياً لتكبير الفيديو')};
-const overlayRoot=()=>document.fullscreenElement||document.body;
+ const wv=/\bwv\b/.test(navigator.userAgent)||!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+ if(!wv&&w.requestFullscreen){try{await w.requestFullscreen({navigationUI:'hide'})}catch(x){}try{await screen.orientation.lock('landscape')}catch(x){}}
+ if(!document.fullscreenElement&&!matchMedia('(orientation:landscape)').matches)setFsr(true)};
 document.addEventListener('fullscreenchange',()=>{const fe=document.fullscreenElement;['#stk','#toast','#dg'].forEach(q=>{const el=$(q);if(el)(fe||document.body).append(el)});if(!fe){try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(e){}}});
 const retrack=()=>{if(!user||!room||document.visibilityState!=='visible')return;try{if(ch&&ch.state==='joined')Promise.resolve(ch.track({name:uname()})).catch(()=>{})}catch(e){}try{if(W.wch&&W.wch.state==='joined')Promise.resolve(W.wch.track(wMeta())).catch(()=>{})}catch(e){}};
 document.addEventListener('visibilitychange',retrack);addEventListener('focus',retrack);setInterval(retrack,25000);
