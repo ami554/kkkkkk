@@ -33,7 +33,7 @@ jobs:
           node -e "require('fs').writeFileSync('capacitor.config.json',JSON.stringify({appId:'com.mangasync.app',appName:'MangaSync',webDir:'www',backgroundColor:'#06060b',server:{url:process.env.SITE_URL,androidScheme:'https'},android:{allowMixedContent:false}}))"
           npx cap add android
 
-      - name: App icon and keyboard behaviour
+      - name: App icon, keyboard and fullscreen
         run: |
           sudo apt-get update -y && sudo apt-get install -y python3-pil
           cd _apk
@@ -56,6 +56,56 @@ jobs:
           if 'windowSoftInputMode' not in t:
               t = t.replace('<activity', '<activity android:windowSoftInputMode="adjustResize"', 1)
           open(m, 'w').write(t)
+          java = '''package com.mangasync.app;
+
+          import android.content.pm.ActivityInfo;
+          import android.os.Bundle;
+          import android.view.Window;
+          import android.webkit.JavascriptInterface;
+          import androidx.core.view.WindowCompat;
+          import androidx.core.view.WindowInsetsCompat;
+          import androidx.core.view.WindowInsetsControllerCompat;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  getBridge().getWebView().addJavascriptInterface(new FsBridge(), "AndroidFS");
+              }
+
+              private void bars(boolean hide) {
+                  Window w = getWindow();
+                  WindowInsetsControllerCompat c = WindowCompat.getInsetsController(w, w.getDecorView());
+                  if (c == null) return;
+                  if (hide) {
+                      c.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                      c.hide(WindowInsetsCompat.Type.systemBars());
+                  } else {
+                      c.show(WindowInsetsCompat.Type.systemBars());
+                  }
+              }
+
+              private class FsBridge {
+                  @JavascriptInterface
+                  public void enter() {
+                      runOnUiThread(() -> {
+                          setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+                          bars(true);
+                      });
+                  }
+
+                  @JavascriptInterface
+                  public void exit() {
+                      runOnUiThread(() -> {
+                          setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+                          bars(false);
+                      });
+                  }
+              }
+          }
+          '''
+          open('android/app/src/main/java/com/mangasync/app/MainActivity.java', 'w').write(java)
           PY
 
       - name: Build the APK
