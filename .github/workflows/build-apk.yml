@@ -29,8 +29,20 @@ jobs:
           npm init -y
           npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           mkdir www
-          echo '<!doctype html><title>MangaSync</title>' > www/index.html
-          node -e "require('fs').writeFileSync('capacitor.config.json',JSON.stringify({appId:'com.mangasync.app',appName:'MangaSync',webDir:'www',backgroundColor:'#06060b',server:{url:process.env.SITE_URL,androidScheme:'https'},android:{allowMixedContent:false}}))"
+          cp ../index.html www/
+          cp ../icon*.png ../manifest.webmanifest www/ 2>/dev/null || true
+          python3 - <<'PY'
+          import re, urllib.request
+          p = 'www/index.html'
+          s = open(p, encoding='utf-8').read()
+          for i, url in enumerate(re.findall(r'<script src="(https://[^"]+)"></script>', s)):
+              name = 'lib%d.js' % i
+              req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+              open('www/' + name, 'wb').write(urllib.request.urlopen(req, timeout=60).read())
+              s = s.replace(url, name)
+          open(p, 'w', encoding='utf-8').write(s)
+          PY
+          node -e "require('fs').writeFileSync('capacitor.config.json',JSON.stringify({appId:'com.mangasync.app',appName:'MangaSync',webDir:'www',backgroundColor:'#06060b',server:{hostname:new URL(process.env.SITE_URL).hostname,androidScheme:'https'},android:{allowMixedContent:false}}))"
           npx cap add android
 
       - name: App icon, keyboard and fullscreen
@@ -59,9 +71,11 @@ jobs:
           java = '''package com.mangasync.app;
 
           import android.content.pm.ActivityInfo;
+          import android.graphics.Color;
           import android.os.Bundle;
           import android.view.Window;
           import android.webkit.JavascriptInterface;
+          import androidx.activity.OnBackPressedCallback;
           import androidx.core.view.WindowCompat;
           import androidx.core.view.WindowInsetsCompat;
           import androidx.core.view.WindowInsetsControllerCompat;
@@ -72,6 +86,16 @@ jobs:
               public void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
                   getBridge().getWebView().addJavascriptInterface(new FsBridge(), "AndroidFS");
+                  getWindow().setStatusBarColor(Color.parseColor("#06060B"));
+                  getWindow().setNavigationBarColor(Color.parseColor("#06060B"));
+                  getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+                      @Override
+                      public void handleOnBackPressed() {
+                          getBridge().getWebView().evaluateJavascript("!!(window.msBack && window.msBack())", handled -> {
+                              if (!"true".equals(handled)) moveTaskToBack(true);
+                          });
+                      }
+                  });
               }
 
               private void bars(boolean hide) {
@@ -106,15 +130,34 @@ jobs:
           }
           '''
           open('android/app/src/main/java/com/mangasync/app/MainActivity.java', 'w').write(java)
+          import glob, re
+          if os.path.exists(ws + '/icon-maskable-512.png'):
+              icon = Image.open(ws + '/icon-maskable-512.png').convert('RGB')
+              for f in glob.glob(res + '/drawable*/splash.png'):
+                  w, h = Image.open(f).size
+                  k = int(min(w, h) * 0.6)
+                  bg = Image.new('RGB', (w, h), icon.getpixel((0, 0)))
+                  bg.paste(icon.resize((k, k), Image.LANCZOS), ((w - k) // 2, (h - k) // 2))
+                  bg.save(f)
+          g = 'android/app/build.gradle'
+          t = open(g).read()
+          t = re.sub(r'versionCode \d+', 'versionCode ' + os.environ['GITHUB_RUN_NUMBER'], t)
+          open(g, 'w').write(t)
           PY
 
       - name: Build the APK
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
+          test -n "$KEYSTORE_B64" -a -n "$KEYSTORE_PASSWORD" || { echo "::error::Add the KEYSTORE_B64 and KEYSTORE_PASSWORD secrets first"; exit 1; }
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
           cd _apk/android
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
-          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/MangaSync.apk"
+          echo "$KEYSTORE_B64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/ms.p12"
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/apksigner" sign --ks "$RUNNER_TEMP/ms.p12" --ks-type pkcs12 --ks-key-alias ms --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEYSTORE_PASSWORD --out "$GITHUB_WORKSPACE/MangaSync.apk" app/build/outputs/apk/debug/app-debug.apk
 
       - name: Publish the APK
         uses: softprops/action-gh-release@v2
