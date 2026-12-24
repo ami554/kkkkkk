@@ -693,7 +693,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(
 function badge(){const n=$('#nd2');n.textContent=unread;n.style.display=unread?'grid':'none';const wc=$('#wchat');if(wc)wc.classList.toggle('dot',!!unread);const n3=$('#nd3');if(n3){n3.textContent=unread;n3.style.display=unread?'grid':'none'}}
 /* الحسابات */
 seticons();
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker'in navigator&&!window.AndroidFS)navigator.serviceWorker.register('sw.js').catch(()=>{});
 sb=supabase.createClient(CFG.url,CFG.key);
 sb.auth.getSession().then(({data})=>{user=data.session?data.session.user:null;route()});
 sb.auth.onAuthStateChange((e,s)=>{const u=s?s.user:null;if((u&&u.id)!==(user&&user.id)){user=u;route()}});
@@ -793,8 +793,11 @@ $('#invb').onclick=()=>$('#iv').click();
 /* الإعدادات والغرفة */
 async function inviteLink(){const link=location.origin+location.pathname+'?r='+room.code;try{if(navigator.share){await navigator.share({title:'MangaSync',text:'انضمي لغرفتنا: '+room.code,url:link});return}}catch(e){}try{await navigator.clipboard.writeText(link);toast('تم نسخ رابط الدعوة')}catch(e){prompt('انسخ الرابط',link)}}
 $('#iv').onclick=inviteLink;
-$('#lv').onclick=async()=>{if(!await dlg('مغادرة الغرفة؟'))return;await sb.from('room_members').delete().eq('room_id',room.id).eq('user_id',user.id);await loadRooms();route()};
-$('#cl').onclick=async()=>{if(!await dlg('إغلاق الغرفة وحذف كل الفصول؟ لا رجعة فيه.'))return;const paths=chapters.flatMap(c=>c.pages.map(p=>p.p));if(paths.length)await sb.storage.from('pages').remove(paths);const{error}=await sb.from('rooms').delete().eq('id',room.id);if(error)toast(errT(error));else{await loadRooms();route()}};
+async function delRoom(){const rid=room.id,{data,error:e1}=await sb.from('chapters').select('pages').eq('room_id',rid);if(e1){toast(errT(e1));return}
+ const paths=(data||[]).flatMap(c=>c.pages.map(p=>p.p));for(let i=0;i<paths.length;i+=100){const{error:e2}=await sb.storage.from('pages').remove(paths.slice(i,i+100));if(e2){toast(errT(e2));return}}
+ const{error}=await sb.from('rooms').delete().eq('id',rid);if(error){toast(errT(error));return}await loadRooms();route()}
+$('#lv').onclick=async()=>{if(isOwner){if(await dlg('أنت صاحب الغرفة: مغادرتها تحذفها مع كل فصولها ورسائلها. لا رجعة فيه.'))await delRoom();return}if(!await dlg('مغادرة الغرفة؟'))return;await sb.from('room_members').delete().eq('room_id',room.id).eq('user_id',user.id);await loadRooms();route()};
+$('#cl').onclick=async()=>{if(await dlg('إغلاق الغرفة وحذف كل الفصول؟ لا رجعة فيه.'))await delRoom()};
 $('#swr').onclick=async()=>{const i=rooms.findIndex(r=>r.id===room.id);enterRoom(rooms[(i+1)%rooms.length])};
 function renderSet(){if(!user)return;paintAv($('#set-av'),user.id,uname());$('#set-nm').textContent=uname();$('#set-em').textContent=user.email;renderPerm();paintSetView()}
 function renderPerm(){const p=partnerM(),el=$('#perm');if(!p||!room){el.style.display='none';return}el.style.display='flex';
@@ -1270,7 +1273,10 @@ addEventListener('resize',()=>setTimeout(fitYt,60));
 function nativeFsEnter(){try{AndroidFS.enter();W.nfs=true;try{history.pushState({nfs:1},'')}catch(e){}}catch(e){}}
 function nativeFsExit(fromPop){if(!W.nfs)return;W.nfs=false;try{AndroidFS.exit()}catch(e){}if(!fromPop){try{if(history.state&&history.state.nfs)history.back()}catch(e){}}}
 /* بث الفيديو من هاتف شريكك مباشرة (WebRTC) لمن لا يملك الملف */
-const RTC_CFG={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}]};
+const METERED_APP='',METERED_KEY=''; /* اسم تطبيقك في Metered (مثل mangasync) ومفتاح API */
+async function rtcCfg(){const ice=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}];
+ if(METERED_APP&&METERED_KEY){try{const r=await fetch('https://'+METERED_APP+'.metered.live/api/v1/turn/credentials?apiKey='+METERED_KEY);if(r.ok)return{iceServers:ice.concat(await r.json())}}catch(e){}}
+ return{iceServers:ice}}
 const rtcSig=m=>{try{W.wch&&W.wch.send({type:'broadcast',event:'rtc',payload:m})}catch(e){}};
 function rtcClose(){if(W.pc){try{W.pc.close()}catch(e){}W.pc=null}W.rtcSending=false;W.icq=null;clearTimeout(W.rtcTimer)}
 function rtcBye(){if(W.pc||W.stream||W.rtcSending)rtcSig({t:'bye'})}
@@ -1278,7 +1284,8 @@ async function rtcSend(){
  const v=$('#wv');if(!v.captureStream){rtcSig({t:'nosup'});return}
  if(W.pc&&Date.now()-(W.rtcAt||0)<9000)return;
  rtcClose();W.rtcAt=Date.now();
- const pc=new RTCPeerConnection(RTC_CFG);W.pc=pc;W.rtcSending=true;W.icq=[];
+ W.rtcSending=true;W.icq=[];const cfg=await rtcCfg();if(!W.on||!W.rtcSending||W.pc)return;
+ const pc=new RTCPeerConnection(cfg);W.pc=pc;
  const st=v.captureStream();st.getTracks().forEach(t=>pc.addTrack(t,st));
  pc.onicecandidate=e=>{if(e.candidate)rtcSig({t:'ice',d:e.candidate})};
  pc.onconnectionstatechange=()=>{const x=pc.connectionState;if((x==='failed'||x==='closed')&&W.pc===pc){rtcClose();rtcSig({t:'fail'})}};
@@ -1287,7 +1294,8 @@ async function rtcSend(){
   rtcSig({t:'offer',d:pc.localDescription});setTimeout(sendTick,400)}catch(e){rtcClose()}}
 async function rtcRecv(p){
  if(!W.stream)return;if(W.pc){try{W.pc.close()}catch(e){}}
- const pc=new RTCPeerConnection(RTC_CFG);W.pc=pc;W.icq=[];
+ W.pc=null;W.icq=[];const cfg=await rtcCfg();if(!W.on||!W.stream||W.pc)return;
+ const pc=new RTCPeerConnection(cfg);W.pc=pc;
  pc.ontrack=e=>{const v=$('#wv'),st=(e.streams&&e.streams[0])||new MediaStream([e.track]);if(v.srcObject!==st)v.srcObject=st;v.style.display='block';const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{$('#tap').style.display='block'});clearTimeout(W.rtcTimer)};
  pc.onicecandidate=e=>{if(e.candidate)rtcSig({t:'ice',d:e.candidate})};
  pc.onconnectionstatechange=()=>{if(W.pc===pc&&pc.connectionState==='failed')toast('تعذّر الاتصال بالبث. جرّبا شبكة أخرى')};
@@ -1304,6 +1312,20 @@ function onRtc(p){if(!p||!W.on)return;
 function reqStream(n){if(!W.on||!W.stream)return;rtcSig({t:'req'});clearTimeout(W.rtcTimer);W.rtcTimer=setTimeout(()=>{if(W.on&&W.stream&&!(W.pc&&W.pc.connectionState==='connected')){if(n<4)reqStream(n+1);else toast('شريكك لم يستجب للبث. تأكد أن الفيديو يعمل عنده')}},4000)}
 function startStream(){const m=W.pend;if(!m||m.type!=='file')return;W.stream=true;W.fp=null;W.rt=null;W.rp=false;openPlayer({type:'file',title:(m.fp&&m.fp.name)||m.title||'بث من هاتف شريكك'});reqStream(0)}
 $('#wstr').onclick=startStream;
+/* زر الرجوع في تطبيق الأندرويد: يغلق ما هو مفتوح خطوة خطوة، ويرجع false في الرئيسية فيصغّر التطبيق */
+window.msBack=()=>{
+ if(W.nfs){nativeFsExit();return true}
+ if($('#wt').classList.contains('fsr')){setFsr(false);return true}
+ if($('#dg').classList.contains('o')){$('#dn').click();return true}
+ if($('#stk').classList.contains('o')){$('#stkx').click();return true}
+ if($('#cs').classList.contains('o')){closeChatSheet();return true}
+ for(const[q,x]of[['#up','#cx'],['#chs','#chx'],['#pf','#pfx']])if($(q).classList.contains('o')){$(x).click();return true}
+ const sh=document.querySelector('.sheet.o');if(sh){sh.classList.remove('o');return true}
+ if(scrNow==='wt'){$('#wback').click();return true}
+ if(scrNow==='rd'){closeReader();return true}
+ if(scrNow==='app'){if(tabNow==='read'){$('#rdBack').click();return true}if(tabNow==='set'&&setView!=='hub'){$('#svBack').click();return true}if(tabNow!=='home'){tab('home');return true}}
+ return false};
+if(window.AndroidFS)$('#reloadApp').style.display='none';
 function overlayRoot(){return $('#wt').classList.contains('fsr')?$('#wt'):(document.fullscreenElement||document.body)}
 function fsrSize(){const w=$('#wt');w.style.setProperty('--fw',innerHeight+'px');w.style.setProperty('--fh',innerWidth+'px')}
 function setFsr(on,fromPop){const w=$('#wt');if(w.classList.contains('fsr')===on)return;w.classList.toggle('fsr',on);
